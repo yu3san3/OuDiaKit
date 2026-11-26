@@ -16,6 +16,13 @@ let package = Package(
             name: "OuDiaKit",
             targets: ["OuDiaKit"]
         ),
+        .library(
+            name: "OuDiaFileFormat",
+            targets: [
+                "OuDiaFileFormat",
+                "OuDiaTree",
+            ]
+        ),
     ],
     targets: [
         .target(
@@ -23,6 +30,10 @@ let package = Package(
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(name: "OuDiaTree"),
+        .target(
+            name: "OuDiaFileFormat",
+            dependencies: ["OuDiaTree"]
+        ),
         .testTarget(
             name: "OuDiaKitTests",
             dependencies: ["OuDiaKit"],
@@ -31,6 +42,11 @@ let package = Package(
         .testTarget(
             name: "OuDiaTreeTests",
             dependencies: ["OuDiaTree"]
+        ),
+        .testTarget(
+            name: "OuDiaFileFormatTests",
+            dependencies: ["OuDiaFileFormat"],
+            resources: [.copy("Fixtures")]
         ),
     ]
 )

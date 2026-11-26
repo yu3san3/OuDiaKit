@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 
 import PackageDescription
 
@@ -19,11 +19,18 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "OuDiaKit"
+            name: "OuDiaKit",
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        .target(name: "OuDiaTree"),
         .testTarget(
             name: "OuDiaKitTests",
-            dependencies: ["OuDiaKit"]
+            dependencies: ["OuDiaKit"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
+        .testTarget(
+            name: "OuDiaTreeTests",
+            dependencies: ["OuDiaTree"]
         ),
     ]
 )

@@ -10,6 +10,8 @@ public struct OuDiaRoute: Equatable, Sendable {
     public var timetables: [OuDiaTimetable]
     /// ダイアグラムの左端の時刻
     public var diagramStartTime: OuDiaTime
+    /// 列車の走らない駅間に使う、ダイアグラムの駅間の高さ。ファイルの値をそのまま持つ
+    public var defaultDiagramStationSpacing: Int
     public var comment: String
 
     private let sourceNode: OuDiaNode?
@@ -20,6 +22,7 @@ public struct OuDiaRoute: Equatable, Sendable {
         trainTypes: [OuDiaTrainType] = [],
         timetables: [OuDiaTimetable] = [],
         diagramStartTime: OuDiaTime = .midnight,
+        defaultDiagramStationSpacing: Int = Self.ouDiaDefaultDiagramStationSpacing,
         comment: String = ""
     ) {
         self.name = name
@@ -27,6 +30,7 @@ public struct OuDiaRoute: Equatable, Sendable {
         self.trainTypes = trainTypes
         self.timetables = timetables
         self.diagramStartTime = diagramStartTime
+        self.defaultDiagramStationSpacing = defaultDiagramStationSpacing
         self.comment = comment
         sourceNode = nil
     }
@@ -54,6 +58,10 @@ public struct OuDiaRoute: Equatable, Sendable {
 
         diagramStartTime = try node.value(
             for: Key.diagramStartTime,
+            blockName: Self.blockName
+        )
+        defaultDiagramStationSpacing = try node.value(
+            for: Key.defaultDiagramStationSpacing,
             blockName: Self.blockName
         )
         comment = try node.value(
@@ -111,6 +119,11 @@ public struct OuDiaRoute: Equatable, Sendable {
             blockOrigin: origin
         )
         try node.setValue(
+            defaultDiagramStationSpacing,
+            for: Key.defaultDiagramStationSpacing,
+            blockOrigin: origin
+        )
+        try node.setValue(
             comment,
             for: Key.comment,
             blockOrigin: origin
@@ -140,6 +153,9 @@ public struct OuDiaRoute: Equatable, Sendable {
 }
 
 extension OuDiaRoute {
+    /// OuDia が新しいファイルに書く `defaultDiagramStationSpacing` の値
+    public static let ouDiaDefaultDiagramStationSpacing = 60
+
     private enum Key {
         static let name = OuDiaKey(
             name: "Rosenmei",
@@ -150,6 +166,11 @@ extension OuDiaRoute {
             name: "KitenJikoku",
             coding: .time,
             presence: .optional(defaultValue: .midnight)
+        )
+        static let defaultDiagramStationSpacing = OuDiaKey(
+            name: "DiagramDgrYZahyouKyoriDefault",
+            coding: .integer,
+            presence: .alwaysWrittenByOuDia(defaultValue: ouDiaDefaultDiagramStationSpacing)
         )
         static let comment = OuDiaKey(
             name: "Comment",

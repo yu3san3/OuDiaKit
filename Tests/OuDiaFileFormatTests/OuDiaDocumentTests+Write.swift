@@ -64,6 +64,21 @@ extension OuDiaDocumentTests {
             #expect(writtenText == expectedText)
         }
 
+        @Test("既定の駅間幅を変えた場合、書き出したデータはその行だけが変わる")
+        func writeEditedDefaultDiagramStationSpacing() throws {
+            let data = try OuDiaDocumentTests.fixtureData(named: "version101")
+            var document = try OuDiaDocument(data: data)
+            document.route.defaultDiagramStationSpacing = 300
+            let expectedText = try OuDiaDocumentTests.text(of: data).replacingOccurrences(
+                of: "DiagramDgrYZahyouKyoriDefault=60\r\n",
+                with: "DiagramDgrYZahyouKyoriDefault=300\r\n"
+            )
+
+            let writtenText = try OuDiaDocumentTests.text(of: document.data())
+
+            #expect(writtenText == expectedText)
+        }
+
         @Test("駅と列車を新しく足した場合、書き出したデータには OuDia が常に書くキーが既定値でも入り、上り列車の Houkou は Nobori になる")
         func writeNewBlocks() throws {
             var document = try OuDiaDocument(data: OuDiaDocumentTests.fixtureData(named: "quirks"))

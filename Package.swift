@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 
 import PackageDescription
 
@@ -13,17 +13,27 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "OuDiaKit",
-            targets: ["OuDiaKit"]
+            name: "OuDiaFileFormat",
+            targets: [
+                "OuDiaFileFormat",
+                "OuDiaTree",
+            ]
         ),
     ],
     targets: [
+        .target(name: "OuDiaTree"),
         .target(
-            name: "OuDiaKit"
+            name: "OuDiaFileFormat",
+            dependencies: ["OuDiaTree"]
         ),
         .testTarget(
-            name: "OuDiaKitTests",
-            dependencies: ["OuDiaKit"]
+            name: "OuDiaTreeTests",
+            dependencies: ["OuDiaTree"]
+        ),
+        .testTarget(
+            name: "OuDiaFileFormatTests",
+            dependencies: ["OuDiaFileFormat"],
+            resources: [.copy("Fixtures")]
         ),
     ]
 )

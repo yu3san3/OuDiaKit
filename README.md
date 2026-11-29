@@ -1,39 +1,31 @@
 # `OuDiaKit`
 
-OuDia形式の文字列を、Swiftで扱えるようにする機能を提供します。
+OuDia 形式の `.oud` ファイルを、値を失わずに読み書きする Swift パッケージです。
 
-## `OuDiaDiagram`構造体へのパース
-
-OuDia形式の文字列を`OuDiaDiagram`構造体へパースします。
+## 使い方
 
 ```swift
-import OuDiaKit
+import OuDiaFileFormat
 
-let mockOuDiaText = """
-FileType=OuDia.1.02
-Rosen.
-(中略)
-.
-FileTypeAppComment=OuDia Ver. 1.02.05
-"""
-
-let diagram = OuDiaDiagramParser().parse(mockOuDiaText)
+var document = try OuDiaDocument(data: data)
+document.route.stations[0].name = "新駅名"
+let outputData = try document.data()
 ```
 
-## OuDia形式への文字列化
+書き出すと、変えた値の行だけが変わります。型にしていないキー・行の並び・改行コードは、読み込んだときのまま残ります。そのため、何も変えずに書き出すと、読み込んだバイト列と一致します。
 
-`OuDiaDiagram`構造体を、OuDia形式の文字列へ変換します。
+## 型にしていないブロックを扱う
+
+`DispProp` など、型にしていないブロックは、キーと値の木構造を直接書き換えて扱います。
 
 ```swift
-import OuDiaKit
+import OuDiaTree
 
-let diagram = OuDiaDiagram(
-    fileType: "OuDia.1.02",
-    rosen: <#Rosen#>,
-    dispProp: <#DispProp#>,
-    fileTypeAppComment: "OuDia Ver. 1.02.05"
-)
-
-let stringifyer = OuDiaDiagramStringifyer(fileTypeAppComment: "YourAppName Ver. 1.0.0")
-let outputText = stringifyer.stringify(diagram)
+var tree = try document.tree()
+var dispProp = tree.root.blocks(named: "DispProp")[0]
+dispProp.setValue(Array("000000FF".utf8), forKey: "DiaMojiColor")
+tree.root.replaceBlocks(named: "DispProp", with: [dispProp])
+document = try OuDiaDocument(tree: tree)
 ```
+
+木構造は、値を Shift_JIS のバイト列のまま持ちます。
